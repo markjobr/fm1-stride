@@ -13,7 +13,7 @@
   tools/make_pages.py build/stride-0.1.fwsc 0.1 OUT_DIR
 
 The package must be a release build (./build.sh --release X.Y): its identity, FM-1_9XXYYZZ with
-XX = 50 + the major version, is what the installer checks the download against."""
+XX = 72 + the major version, is what the installer checks the download against."""
 import html
 import json
 import re

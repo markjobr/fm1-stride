@@ -12,6 +12,9 @@ Stride is a groovebox firmware for the M-VAVE FM-1. It is modelled on how Ableto
 
 Stride is not made by or affiliated with Ableton.
 
+**Saves:** Stride can't read other firmwares' projects. Installing it overwrites the project memory that M-VAVE's
+firmware, X0X and other Felucca-based firmwares use, so back up first (M-Flasher saves a full backup by itself).
+
 Stride is a fork of [X0X](https://github.com/charlesvestal/fm1-x0x) by Charles Vestal, which is a fork of
 [Felucca](https://github.com/hugelton/Felucca) by Hügelton Instruments. From them it keeps:
 
@@ -31,8 +34,8 @@ Linux x86-64 (or macOS with Docker); see [BUILDING.md](BUILDING.md) for the tool
 
 ```
 tools/get_toolchain.sh               # JieLi's clang for pi32v2, into ~/.jieli
-./build.sh                           # build/stride.fwsc (identity FM-1_950)
-./build.sh --release 0.1             # build/stride-0.1.fwsc (FM-1_9500100)
+./build.sh                           # build/stride.fwsc (identity FM-1_972)
+./build.sh --release 0.1             # build/stride-0.1.fwsc (FM-1_9720100)
 tests/run_tests.sh                   # DSP, storage, update path, the app's scenarios, the browser build
 sh host/build_host.sh && build/host/stride_host tests/scenarios/tour.st build/scenarios
 web/emu/build.sh                     # the browser emulator (Emscripten): build/emu

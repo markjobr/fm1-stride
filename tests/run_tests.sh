@@ -36,7 +36,7 @@ run flash-ok sh -c "$CC -std=c99 -Wall -Wextra -Werror -o $OUT/flash_ok_test tes
 # the M-UPGRADE handshake (firmware/src/ota.c): a release's identity cut to NAME_ and three digits for the plain
 # query (M-UPGRADE 3.11), the whole one for the query with body 01; a dev build's; the update loader's, whole
 for m in long short loader; do
-    case $m in long) f="" ;; short) f="-DTEST_ID='\"FM-1_950\"'" ;; loader) f="-DFELUCCA_LOADER=1" ;; esac
+    case $m in long) f="" ;; short) f="-DTEST_ID='\"FM-1_972\"'" ;; loader) f="-DFELUCCA_LOADER=1" ;; esac
     run "ota-hs-$m" sh -c "$CC -std=c11 -O1 -Wall -Wextra -Werror -Wno-unused-function $f -o $OUT/ota_hs_$m tests/ota_hs_test.c && $OUT/ota_hs_$m"
 done
 # the update path, against the firmware package (Felucca's tests; needs ./build.sh)

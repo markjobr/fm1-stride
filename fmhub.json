@@ -1,0 +1,12 @@
+{
+  "what": "A Move-style groovebox: four tracks of clips and scenes, a 16-pad drum rack on 909 and 808 voices, a poly synth on three tracks, step sequencing with per-step pitch, velocity, length and nudge, recording, and Capture of what you just played.",
+  "displayname": "Stride",
+  "author": "Mark",
+  "kinds": ["groove"],
+  "devices": ["m-vave-fm-1"],
+  "play": "https://markjobr.github.io/fm1-stride/emu/",
+  "cheat": "https://markjobr.github.io/fm1-stride/manual/",
+  "image": "docs/card.png",
+  "color": "#FF7040",
+  "sounds": "licensed: the 909 hi-hat, ride and crash samples from ER-99 by Matthew Cieplak, via 9W9 and X0X, GPL-3.0; every other sound is synthesised"
+}

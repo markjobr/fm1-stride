@@ -51,7 +51,7 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = "FM-1_950"                # package identity; release builds are FM-1_9XXYYZZ, XX = 50 + major (see main)
+PRODUCT = "FM-1_972"                # package identity; release builds are FM-1_9XXYYZZ, XX = 72 + major (see main)
 VERSION = None                      # FELUCCA_VERSION for release builds (default: firmware/src/ui.c)
 
 
@@ -363,7 +363,7 @@ def main():
         m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})(?:\.(\d{1,2}))?(-[A-Za-z0-9]+)?", a.release)
         if not m:
             raise SystemExit(f"--release {a.release}: use X.Y[.Z][-suffix], up to two digits each")
-        PRODUCT = "FM-1_9%02d%02d%02d" % (50 + int(m[1]), int(m[2]), int(m[3] or 0))
+        PRODUCT = "FM-1_9%02d%02d%02d" % (72 + int(m[1]), int(m[2]), int(m[3] or 0))   # (FM-1_972xxxx: unused on The Firmware Hub)
         VERSION = a.release.upper() if "BETA" in a.release.upper() else a.release.upper() + " BETA"
         name = f"stride-{a.release}.fwsc"
     fm1pkg_make.SDK = a.sdk
