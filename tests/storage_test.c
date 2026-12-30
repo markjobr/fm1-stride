@@ -68,11 +68,24 @@ int main(void)
     bad += check("load returns A", n == (int)sizeof a && !memcmp(got, a, sizeof a));
     n = st_load_prev(OBJ_PROJECT0, got, sizeof got);
     bad += check("the copy before A is B", n == (int)sizeof b && !memcmp(got, b, sizeof b));
-    bad += check("no copy before on an empty object", st_load_prev(OBJ_MOTION, got, sizeof got) < 0);
+    bad += check("no copy before on an empty object", st_load_prev(OBJ_CLIP0 + 31, got, sizeof got) < 0);
     nor[st_sector(OBJ_PROJECT0, 0) + ST_PAYLOAD_OFF + 10] ^= 0x01;   /* bit rot in one copy */
     nor[st_sector(OBJ_PROJECT0, 1) + ST_PAYLOAD_OFF + 10] ^= 0x01;
     n = st_load(OBJ_PROJECT0, got, sizeof got);
     bad += check("both copies corrupt -> nothing", n < 0);
+    {   /* Stride's map: every object's two sectors its own, inside the data areas, clear of the loader's */
+        uint32_t o, c, o2, c2, ok = 1;
+        for (o = 0; o < OBJ_NOBJ; o++)
+            for (c = 0; c < 2; c++) {
+                uint32_t a0 = st_sector(o, c);
+                ok &= (a0 >= 0x97000u && a0 + ST_SECTOR <= 0xE0000u) || (a0 >= 0xFC000u && a0 + ST_SECTOR <= 0xFF000u);   /* FL_DATA, FL_GLOB */
+                for (o2 = 0; o2 < OBJ_NOBJ; o2++)
+                    for (c2 = 0; c2 < 2; c2++)
+                        if ((o2 != o || c2 != c) && st_sector(o2, c2) == a0)
+                            ok = 0;
+            }
+        bad += check("every object has sectors of its own, in the data area", ok);
+    }
     bad += check("other objects untouched", st_load(OBJ_PROJECT0 + 1, got, sizeof got) < 0);
     bad += check("settings save/load",
                  st_save(OBJ_SETTINGS, "hello", 5) == 0 && st_load(OBJ_SETTINGS, got, 5) == 5 && !memcmp(got, "hello", 5));
@@ -93,11 +106,11 @@ int main(void)
     nor[st_sector(OBJ_PROJECT0 + 2, 0) + 8] ^= 0x01;    /* both headers broken */
     nor[st_sector(OBJ_PROJECT0 + 2, 1) + 8] ^= 0x01;
     bad += check("both headers broken -> nothing", st_load(OBJ_PROJECT0 + 2, got, sizeof got) < 0);
-    {   /* X0X map: every object in a data region, none in the sample slots (0xA0000..0xDBFFF), no overlaps */
+    {   /* Stride's map: every object in a data region (X0X's sample slots at 0xA0000.. hold clips now), no overlaps */
         uint32_t o, p, ok = 1;
         for (o = 0; o < OBJ_NOBJ; o++) {
             uint32_t a0 = st_sector(o, 0), a1 = st_sector(o, 1) + 4096;
-            int in_data = (a0 >= 0x97000 && a1 <= 0xA0000) || (a0 >= 0xDC000 && a1 <= 0xE0000) ||
+            int in_data = (a0 >= 0x97000 && a1 <= 0xE0000) ||
                           (a0 >= 0xFC000 && a1 <= 0xFF000);
             if (!in_data || a1 - a0 != 8192)
                 ok = 0;
@@ -105,7 +118,7 @@ int main(void)
                 if (a0 < st_sector(p, 1) + 4096 && st_sector(p, 0) < a1)
                     ok = 0;
         }
-        bad += check("objects in data regions, clear of the sample slots", (int)ok);
+        bad += check("objects in data regions, none overlapping", (int)ok);
     }
     printf("%s\n", bad ? "STORAGE TEST FAILED" : "storage test passed");
     return bad != 0;

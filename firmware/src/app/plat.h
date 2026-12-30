@@ -49,10 +49,11 @@ int plat_store_save(uint32_t obj, const void *src, uint32_t len);   /* 0 = ok */
 int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max);   /* the copy before the current one, < 0 = none */
 #define PLAT_STORE_MAX 3840u           /* bytes per object */
 #define OBJ_NCLIPS 32                  /* 4 tracks x 8 slots */
-enum { OBJ_SET, OBJ_SOUND, OBJ_PANEL, OBJ_CLIP0, OBJ_NOBJ = OBJ_CLIP0 + OBJ_NCLIPS };
+/* OBJ_PANEL keeps X0X's number (storage.c checks an object's type): X0X's calibration loads as it was */
+enum { OBJ_SET, OBJ_SOUND, OBJ_SPARE2, OBJ_SPARE3, OBJ_PANEL, OBJ_CLIP0, OBJ_NOBJ = OBJ_CLIP0 + OBJ_NCLIPS };
 /* flash (storage.c st_sector): OBJ_SET 0xFC000; OBJ_SOUND 0x97000; OBJ_PANEL 0xDC000 (the panel calibration,
- * where X0X and Felucca keep it); clips 0-2 at 0x99000.., 3-31 at 0xA0000.. (2 sectors each; all inside
- * Felucca's data area, 0x97000..0xDFFFF) */
+ * where X0X keeps it); clips 0-2 at 0x99000.., 3-31 at 0xA0000..; the two spares (unused) at 0xDA000 and 0xDE000
+ * (2 sectors each; all inside Felucca's data area, 0x97000..0xDFFFF) */
 
 /* the main loop's short critical section against the audio ISR (a clip edit): the state to give back */
 uint32_t plat_lock(void);

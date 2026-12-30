@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* The few libc routines the compiler may call implicitly (struct copies,
- * zeroing). Freestanding: no other libc. */
+ * zeroing). Freestanding: no other libc. (Stride's host simulator takes the helpers below only.) */
+#ifndef X0X_HOST
 void *memset(void *d, int c, unsigned n)
 {
     unsigned char *p = d;
@@ -27,6 +28,7 @@ int memcmp(const void *a, const void *b, unsigned n)
             return *p - *q;
     return 0;
 }
+#endif
 
 static int str_eq(const char *a, const char *b)
 {

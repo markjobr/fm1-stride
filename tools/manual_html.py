@@ -134,7 +134,7 @@ def inline(t):
 # the words the page itself adds, by language
 WORDS = {
     "en": {"contents": "Contents", "command": "Command", "commands": "Commands", "table": "Table", "skip": "Skip to content",
-           "title": "Manual · X0X", "about": "The manual for X0X, groovebox firmware for the M-VAVE FM-1."},
+           "title": "Manual · Stride", "about": "The manual for Stride, a Move-style groovebox firmware for the M-VAVE FM-1."},
     "ja": {"contents": "目次", "command": "コマンド", "commands": "コマンド", "table": "表", "skip": "本文へスキップ",
            "title": "マニュアル · X0X", "about": "X0X のマニュアル。M-VAVE FM-1 用グルーヴボックスファームウェアです。"},
 }
@@ -220,10 +220,10 @@ def convert(md):
             continue
         if ln.startswith("# "):                         # the title; X0X's own a way home (the site's root)
             t = ln[2:].strip()
-            if t == "X0X":
-                out.append('<h1><a class="home" href="../">X0X</a></h1>')
+            if t == "Stride":
+                out.append('<h1><a class="home" href="../">Stride</a></h1>')
             else:
-                out.append(f'<a class="home" href="../">X0X</a>\n<h1>{inline(t)}</h1>')
+                out.append(f'<a class="home" href="../">Stride</a>\n<h1>{inline(t)}</h1>')
         elif ln.startswith("## "):
             t = ln[3:].strip()
             m = re.match(r"(\d+)\. (.+)", t)
@@ -296,7 +296,7 @@ def main():
     lang = "ja" if src.stem.endswith("-ja") else "en"
     W = WORDS[lang]
     h1 = re.search(r"^# (.+)$", md, re.M)
-    title, what = (W["title"], W["about"]) if not h1 or h1.group(1) == "X0X" else (f"{h1.group(1)} · X0X", f"{h1.group(1)} for X0X, groovebox firmware for the M-VAVE FM-1.")
+    title, what = (W["title"], W["about"]) if not h1 or h1.group(1) == "Stride" else (f"{h1.group(1)} · Stride", f"{h1.group(1)} for Stride, groovebox firmware for the M-VAVE FM-1.")
     body = convert(md)
     page = (f"<title>{html.escape(title)}</title>\n"
             f'<meta name="description" content="{html.escape(what)}">\n'

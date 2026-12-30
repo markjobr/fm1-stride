@@ -695,6 +695,9 @@ static void loop_double(int dir)            /* ARP + OCT+: the loop twice as lon
     f = plat_lock();
     L = clip_len(c);
     if (dir > 0 && c->steps * 2 <= ST_STEPS_MAX) {
+        for (i = c->n - 1; i >= 0; i--)             /* what lay past the loop gives way to the copy */
+            if (c->note[i].t >= L)
+                clip_remove(c, i);
         n0 = c->n;
         for (i = 0; i < n0 && c->n < ST_CLIP_NOTES; i++) {
             st_note_t n = c->note[i];
@@ -839,7 +842,7 @@ static pref_t pref_resolve(pref_t r)
         if (r.a == 0)                           /* the selected pad's voice */
             r.a = (uint8_t)(pad_eng() << 4 | pad_voice());
         else                                    /* a kit pot: 1 = the 909's, 2 = the 808's */
-            r.a = (uint8_t)((r.a - 1) << 4 | DK_VOICES - 1);
+            r.a = (uint8_t)((r.a - 1) << 4 | (DK_VOICES - 1));
         if (r.b >= eng_drum_nparams(r.a >> 4, r.a & 15))
             r.kind = PK_NONE;
     }
@@ -1495,7 +1498,7 @@ static void poll_input(void)
     {   /* the encoders */
         int d, kk, t = cur_track();
         if ((d = plat_enc(EN_ALGO)) != 0) {
-            int nt = t + (d > 0 ? 1 : -1);
+            int nt = t + d;
             track_select(nt < 0 ? 0 : nt >= ST_TRACKS ? ST_TRACKS - 1 : nt);
             u.force = 1;
         }
@@ -1515,7 +1518,7 @@ static void poll_input(void)
         if ((d = plat_enc(EN_PRESET)) != 0) {
             undo_begin();
             undo_sound(t);
-            st_preset_load(t, proj.snd.preset[t] + (d > 0 ? 1 : -1));
+            st_preset_load(t, proj.snd.preset[t] + d);
             mark_snd();
             ui_say(st_preset_name(t, proj.snd.preset[t]), 0);
             if (is_drum(t))

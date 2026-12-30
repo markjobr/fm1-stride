@@ -670,8 +670,25 @@ void eng_render(int32_t *out_lr, uint32_t n)
 
 void eng_init(st_clip_t (*clips)[ST_SLOTS])
 {
-    int t;
+    int t, i;
     clip = clips;
+    cq_r = cq_w;                                        /* (a restart: whatever was queued is gone) */
+    playing = 0;
+    start_req = 0;
+    tick = 0;
+    acc = 0.0f;
+    rec = 0;
+    mute_m = solo_m = 0;
+    click_env = 0.0f;
+    for (t = 0; t < ST_TRACKS; t++) {
+        play_slot[t] = -1;
+        queue_slot[t] = -2;
+        start_tick[t] = 0;
+        for (i = 0; i < NACT; i++)
+            act[t][i].on = 0;
+        for (i = 0; i < 4; i++)
+            mix_c[t][i] = 0.0f;
+    }
     drum909_init(&d909);
     drum808_init(&d808);
     synth_init(&syn);

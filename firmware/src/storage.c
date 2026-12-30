@@ -56,6 +56,8 @@ static uint32_t st_sector(uint32_t obj, uint32_t copy)  /* flash offset of copy 
         return 0xDC000u + copy * ST_SECTOR;
     if (obj == OBJ_SOUND)
         return 0x97000u + copy * ST_SECTOR;
+    if (obj == OBJ_SPARE2 || obj == OBJ_SPARE3)
+        return (obj == OBJ_SPARE2 ? 0xDA000u : 0xDE000u) + copy * ST_SECTOR;
     k = obj - OBJ_CLIP0;                                /* Stride: the clips (X0X's patterns, song and break slots) */
     if (k < 3u)
         return 0x99000u + k * 2u * ST_SECTOR + copy * ST_SECTOR;

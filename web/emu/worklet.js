@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// X0X in an AudioWorklet: x0x.wasm is the whole FM-1 app (web/emu/x0x_web.c). Each render
-// quantum asks it for 128 frames, which runs the device's clock forward; between quanta the page's
-// input goes in and, about 30 times a second, the screen, the lights and any saved objects go out.
-// The screen reader (fm1-reader's protocol): the page's reader SysEx goes in through web_sysex, and
-// what the device says (whole F0..F7 frames from web_said_buf) goes out as soon as it is said.
+// Stride in an AudioWorklet (X0X's, trimmed): stride.wasm is the whole FM-1 app (web/emu/stride_web.c).
+// Each render quantum asks it for 128 frames, which runs the device's clock forward; between quanta the
+// page's input goes in and, about 30 times a second, the screen, the lights and any saved objects go out.
 
 const clock = globalThis.performance ? () => globalThis.performance.now() : () => Date.now();
 
-class X0X extends AudioWorkletProcessor {
+class Stride extends AudioWorkletProcessor {
   constructor() {
     super();
     this.ex = null;
@@ -37,6 +35,7 @@ class X0X extends AudioWorkletProcessor {
       this.ex = instance.exports;
       this.mem = this.ex.memory;
       if (this.ex._initialize) this.ex._initialize();
+      if (this.ex.web_init) this.ex.web_init();           // the flash starts empty
       const max = this.ex.web_store_max();
       for (const [obj, bytes] of Object.entries(m.store || {})) {
         const b = new Uint8Array(bytes).subarray(0, max);
@@ -57,25 +56,6 @@ class X0X extends AudioWorkletProcessor {
       this.ex.web_enc(m.role, m.n | 0);
     } else if (m.type === "master") {
       this.ex.web_master(m.value | 0);
-    } else if (m.type === "sysex") {               // a reader's SysEx, the bytes between F0 and F7
-      const b = (m.bytes || []).slice(0, 64);
-      new Uint8Array(this.mem.buffer, this.ex.web_sysex_in(), b.length).set(b);
-      this.ex.web_sysex(b.length);
-    } else if (m.type === "slot") {                // a user break slot: {k, name, zones: [{pcm, rate}]}
-      const ex = this.ex, name = new Uint8Array(this.mem.buffer, ex.web_slot_namebuf(), 9);
-      name.fill(0);
-      const nm = (m.name || "").slice(0, 8);         // (no TextEncoder in an AudioWorklet)
-      for (let i = 0; i < nm.length; i++) name[i] = nm.charCodeAt(i) & 0x7F;
-      ex.web_slot_clear(m.k);
-      let used = 0;
-      const max = ex.web_slot_max();
-      (m.zones || []).forEach((zn, z) => {
-        const n = Math.min(zn.pcm.length, max - used);
-        if (n <= 0) return;
-        new Int16Array(this.mem.buffer, ex.web_slot_pcm(), n).set(zn.pcm.subarray(0, n));
-        if (ex.web_slot_zone(m.k, z, n, zn.rate) === 0) used += n;
-      });
-      ex.web_slots_changed();
     }
   }
 
@@ -113,12 +93,6 @@ class X0X extends AudioWorkletProcessor {
     this.ex.web_render(n);
     this.busy += clock() - t0;
     this.frames += n;
-    const said = this.ex.web_said_len();
-    if (said) {                                       // what the device said for the reader
-      const bytes = new Uint8Array(this.mem.buffer, this.ex.web_said_buf(), said).slice();
-      this.ex.web_said_clear();
-      this.port.postMessage({ type: "said", bytes }, [bytes.buffer]);
-    }
     out[0].set(new Float32Array(this.mem.buffer, this.ex.web_out_l(), n));
     if (out[1]) out[1].set(new Float32Array(this.mem.buffer, this.ex.web_out_r(), n));
     if (currentTime - this.lastFrame >= 1 / 30) {
@@ -129,4 +103,4 @@ class X0X extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor("x0x", X0X);
+registerProcessor("stride", Stride);

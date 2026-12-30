@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emulator · X0X</title>
-<meta name="description" content="Play X0X, the groovebox firmware for the M-VAVE FM-1, in your browser: the same code the FM-1 runs.">
+<title>Stride · FM-1 emulator</title>
+<meta name="description" content="Play Stride, a Move-style groovebox firmware for the M-VAVE FM-1, in your browser: the same code the FM-1 runs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
@@ -98,16 +98,16 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
 <body>
 <main>
 <header>
-  <h1><a href="../" style="color:inherit;text-decoration:none" title="X0X home">X0X</a></h1>
-  <p>in the browser: the same code the FM-1 runs</p>
-  <nav aria-label="X0X pages"><a href="../manual/">Manual</a><a href="../install/">Install</a><a href="https://github.com/charlesvestal/fm1-x0x">Source</a></nav>
+  <h1>Stride</h1>
+  <p>a Move-style groovebox for the M-VAVE FM-1, in the browser: the same code the FM-1 runs</p>
+  <nav aria-label="Stride pages"><a href="../manual/">Manual</a><a href="../install/">Install</a></nav>
 </header>
 
 <p class="turn">Turn your phone sideways for bigger controls.</p>
 <div class="devicebox">
 <div class="device" id="device" role="group" aria-label="The FM-1" tabindex="-1">
   <svg id="panel" viewBox="0 0 1000 640" aria-hidden="true" focusable="false"></svg>
-  <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen. Its words are read out: see Screen reader, below."></canvas>
+  <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen."></canvas>
   <div class="controls" id="controls" inert></div>
   <div class="start" id="start"><button id="go" type="button">Switch on</button></div>
   <div hidden id="descs"></div>
@@ -119,37 +119,8 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
   <span id="alert" role="alert"></span>
   <button id="mute" type="button" aria-pressed="false">Mute</button>
   <span class="cpu" id="cpu"></span>
-  <button id="reset" type="button" title="Forget the saved patterns and sound, and start again from the factory settings">Factory reset</button>
+  <button id="reset" type="button" title="Forget the saved clips and sounds, and start again from the demo set">Factory reset</button>
 </div>
-
-<section class="reader" aria-labelledby="reader-h">
-  <h2 id="reader-h">Screen reader</h2>
-  <p>X0X says what its screen shows, as it does on the FM-1 with the
-    <a href="https://charlesvestal.github.io/fm1-reader/">FM-1 Screen Reader</a>: pages, knobs as you turn them,
-    messages, help cards and lists.</p>
-  <fieldset>
-    <legend>Who reads it</legend>
-    <label><input type="radio" name="rmode" value="sr" checked> Your own screen reader</label>
-    <label><input type="radio" name="rmode" value="voice"> This page's voice</label>
-    <label><input type="radio" name="rmode" value="off"> Nobody</label>
-  </fieldset>
-  <div class="row">
-    <button id="where" type="button" disabled>Read the whole screen</button>
-    <button id="again" type="button" disabled>Say it again</button>
-  </div>
-  <p class="now" id="now" aria-hidden="true"></p>
-  <div id="live-a" class="sr" aria-live="assertive" aria-atomic="true"></div>
-  <div id="live-p" class="sr" aria-live="polite" aria-atomic="true"></div>
-</section>
-
-<section class="breaks" aria-labelledby="breaks-h">
-  <h2 id="breaks-h">Your breaks</h2>
-  <p>Load your own loops into the three slots, as you would upload them to the FM-1: one file per
-    loop (WAV, AIFF or MP3), up to 16 in a slot, about 7 seconds per slot. X0X works out whether a
-    loop is 1, 2 or 4 bars. To play one, choose BREAK with ALGORITHM, press EDIT until the LOOPS page,
-    and turn KNOB 1. Your loops stay in this browser.</p>
-  <div class="slots" id="slots"></div>
-</section>
 
 <section class="help">
   <div>
@@ -169,26 +140,22 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
         press it again.</li>
       <li>While the FM-1 has focus, shortcuts play it: white keys 1–8 <kbd>Q</kbd>–<kbd>I</kbd>, 9–16 <kbd>A</kbd>–<kbd>K</kbd>;
         black keys 1–11 <kbd>1</kbd>–<kbd>0</kbd>, <kbd>-</kbd>; <kbd>Space</kbd> PLAY, <kbd>Enter</kbd> REC,
-        <kbd>Shift</kbd> SEL (held), <kbd>Esc</kbd> HOME, <kbd>Z</kbd> / <kbd>X</kbd> OCT− / OCT+,
-        <kbd>↑</kbd> <kbd>↓</kbd> turn SELECT.</li>
+        <kbd>Shift</kbd> SEL (shift, held), <kbd>Esc</kbd> HOME (session / note), <kbd>Z</kbd> / <kbd>X</kbd> OCT− / OCT+,
+        <kbd>↑</kbd> <kbd>↓</kbd> turn SELECT (page).</li>
     </ul>
     <label><input type="checkbox" id="shortcuts" checked> Keyboard shortcuts</label>
   </div>
   <div>
     <h2>Saving</h2>
-    <p>SAVE keeps your patterns in this browser, as the FM-1 keeps them in its memory. Factory reset forgets them.
-      It is the firmware, not a recording: what you hear is X0X running, at the FM-1's 44.1 kHz.
-      The idea of running FM-1 firmware in the browser comes from <a href="https://www.groove-os.com/">Groove OS</a>'s emulator.
-      The page's voice is <a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a> (GPL-3.0), from the FM-1 Screen Reader.</p>
+    <p>Stride saves by itself when the transport is stopped, here in this browser as on the FM-1 in its memory.
+      Factory reset forgets it all. It is the firmware, not a recording: what you hear is Stride running, at the FM-1's 44.1 kHz.
+      Stride is a fork of <a href="https://github.com/charlesvestal/fm1-x0x">X0X</a> (GPL-3.0), whose browser emulator this is;
+      the idea came from <a href="https://www.groove-os.com/">Groove OS</a>.</p>
   </div>
 </section>
 </main>
 
 <script type="module">
-// The screen reader's words: words.js is fm1-reader's (web/emu/words.js, a copy), the words file X0X's own
-// (../words/, the one its HELLO names). The page's voice (reader/tts.js and espeak) is copied in from fm1-reader
-// by web/emu/build.sh, and loaded only when it is chosen.
-import { spoken, wordsOf } from "./words.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const BTN = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, "OCT-": 12, "OCT+": 13 };
@@ -197,13 +164,15 @@ const WHITE_K = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26];
 const BLACK_K = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];
 const BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14];
 const BODY = "#3a3d42", TRAY = "#26282c", KEY_W = "#d9dadc", KEY_B = "#c9cacd", KNOB = "#1f2124", BTNC = "#2e3135", LABEL = "#e8e8ea";
-const STORE_KEY = "x0x-emu-store", PREFS_KEY = "x0x-emu-prefs";
+const STORE_KEY = "stride-emu-store", PREFS_KEY = "stride-emu-prefs";
 // what each control does (the manual's panel drawing), for its description
-const DOES = { MASTER: "Volume.", SELECT: "Page.", PRESETS: "Pattern.", ALGORITHM: "Part.", KNOB: "One of the page's four values.",
-  "OCT-": "16 steps back.", "OCT+": "16 steps forward.", FX: "Effects.", SEL: "List all.", ENV: "Hold: accent.", LFO: "Mixer.",
-  EDIT: "Sound.", GLO: "Settings.", HOME: "Pattern, song.", SAVE: "Save; hold: copy.", ARP: "TB-3PO.", SEQ: "Steps.",
-  PLAY: "Play and stop.", REC: "Record." };
-const TRACKS = ["bass drum", "snare", "low tom", "mid tom", "high tom", "rimshot", "clap", "closed hat", "open hat", "crash", "ride"];
+const DOES = { MASTER: "Volume.", SELECT: "Page.", PRESETS: "Presets.", ALGORITHM: "Track.", KNOB: "One of the page's four values; holding a step: pitch, velocity, length, nudge.",
+  "OCT-": "Octave down; in steps, the bar before; with ARP, the loop half as long.", "OCT+": "Octave up; in steps, the next bar; with ARP, the loop twice as long.",
+  FX: "Mute the track; with SEL, solo.", SEL: "Shift.", ENV: "Undo; with SEL, redo.", LFO: "Hold: copy.",
+  EDIT: "Next page.", GLO: "Hold: delete; with SEL, settings.", HOME: "Session or note view.", SAVE: "Capture what you just played; with SEL, save.",
+  ARP: "Hold: loop length (then a step).", SEQ: "Steps.", PLAY: "Play and stop; with SEL, stop all clips.", REC: "Record." };
+const BLACK_DOES = ["Track 1 (drums).", "Track 2.", "Track 3.", "Track 4.", "Session: mute track 1.", "Session: mute track 2.",
+  "Session: mute track 3.", "Session: mute track 4.", "Session: stop all clips.", "Session: stop this track.", "Session: tap tempo."];
 const SPOKEN = { "OCT-": "OCT minus", "OCT+": "OCT plus" };
 
 const $ = (id) => document.getElementById(id);
@@ -268,12 +237,12 @@ const keys = [];
   for (let i = 0; i < 16; i++) {
     const g = el("g", { class: "ctl" });
     el("rect", { x: x0 + 12 + i * pitch + (pitch - kw) / 2, y: y0 + h * 0.43, width: kw, height: h * 0.52, rx: kw / 2, fill: KEY_W, class: "keyface white" }, g);
-    keys[WHITE_K[i]] = { g, label: `White key ${i + 1}`, does: `Step ${i + 1} (on HOME, pattern ${i + 1}).` };
+    keys[WHITE_K[i]] = { g, label: `White key ${i + 1}`, does: i < 8 ? `Session: clip ${i + 1}. Note: a key, or pad ${i + 1}; steps: step ${i + 1}.` : `Session: scene ${i - 7}. Note: a key, or pad ${i + 1}; steps: step ${i + 1}.` };
   }
   BLACK_AFTER.forEach((a, k) => {
     const g = el("g", { class: "ctl" });
     el("rect", { x: x0 + 12 + (a + 1) * pitch - kw / 2, y: y0 + h * 0.06, width: kw, height: h * 0.33, rx: kw / 2, fill: KEY_B, class: "keyface black" }, g);
-    keys[BLACK_K[k]] = { g, label: `Black key ${k + 1}`, does: `Drum track ${k + 1}, ${TRACKS[k]}; on the break, slice ${k + 1}.` };
+    keys[BLACK_K[k]] = { g, label: `Black key ${k + 1}`, does: BLACK_DOES[k] };
   });
 })(36, 340, 928, 270);
 
@@ -596,88 +565,6 @@ function drawLights(b, k, d = 0) {
   });
 }
 
-// ---------------------------------------------------------------- the screen reader (fm1-reader's PROTOCOL.md)
-// The page is the reader: HELLO every 2 s while someone reads, and the device's SAY frames in its own words.
-const SR = [0x7D, 0x53, 0x52], R_HELLO = 1, R_BYE = 2, R_WHERE = 3, R_SAY = 16;
-const rmode = () => document.querySelector('input[name="rmode"]:checked').value;
-if (prefs.rmode) { const r = document.querySelector(`input[name="rmode"][value="${prefs.rmode}"]`); if (r) r.checked = true; }
-let words = null, wordsReady = null, helloTimer = 0, saidAny = false, lastScreen = "", lastFlags = 0, liveFlip = false, tts = null, ttsLoad = null;
-const sendReader = (...b) => send({ type: "sysex", bytes: [...SR, ...b] });
-async function loadWords(link) {
-  // the words file the device names, from this site first (../words/), else from its link
-  const name = (link.match(/[^/]+\.json$/) || [""])[0];
-  for (const url of [name && new URL(`../words/${name}`, location.href).href, link].filter(Boolean)) {
-    try {
-      const r = await fetch(url);
-      if (r.ok) return wordsOf(await r.json());
-    } catch { /* the next */ }
-  }
-  return [];                                       // the screen's text, read as it is (the common rules only)
-}
-function readerOn() {
-  const on = !!node && rmode() !== "off";
-  $("where").disabled = $("again").disabled = !on;
-  clearInterval(helloTimer);
-  if (!on) { if (node) sendReader(R_BYE); saidAny = false; return; }
-  sendReader(R_HELLO, 1);
-  helloTimer = setInterval(() => sendReader(R_HELLO, 1), 2000);
-}
-function speak(screen, flags) {
-  const now = !!(flags & 1), keep = !!(flags & 2), said = spoken(screen, words || []);
-  lastScreen = screen;
-  lastFlags = flags;
-  $("now").textContent = said;
-  if (rmode() === "voice") {
-    if (tts) tts.speak(said, { rate: 260, interrupt: now && !keep });
-  } else if (rmode() === "sr") {
-    const live = now || keep ? $("live-a") : $("live-p");
-    liveFlip = !liveFlip;                            // the same words twice: some screen readers skip them otherwise
-    live.textContent = said + (liveFlip ? "" : " ");
-  }
-}
-function heard(bytes) {
-  for (let i = 0; i < bytes.length; i++) {
-    if (bytes[i] !== 0xF0) continue;
-    let j = i + 1;
-    while (j < bytes.length && bytes[j] !== 0xF7) j++;
-    const f = bytes.subarray(i, j + 1);
-    i = j;
-    if (f.length < 6 || f[1] !== SR[0] || f[2] !== SR[1] || f[3] !== SR[2]) continue;
-    const body = String.fromCharCode(...f.subarray(6, f.length - 1).filter((c) => c < 128));
-    if (f[4] === R_HELLO && !wordsReady) {
-      const link = body.split("\0")[1] || "";
-      wordsReady = loadWords(link).then((w) => { words = w; });
-      setTimeout(() => { if (!saidAny && rmode() !== "off") sendReader(R_WHERE); }, 400);
-    } else if (f[4] === R_SAY && rmode() !== "off") {
-      saidAny = true;
-      const flags = f[5], text = body.replace(/\0/g, "");
-      (wordsReady || Promise.resolve()).then(() => speak(text, flags));
-    }
-  }
-}
-async function useVoice() {
-  if (!ttsLoad) {
-    ttsLoad = import("./reader/tts.js").then((m) => m.createTTS(new URL("reader/", location.href).href)).then((t) => (tts = t));
-  }
-  try {
-    await ttsLoad;
-    tts.unlock();
-  } catch {
-    ttsLoad = null;
-    document.querySelector('input[name="rmode"][value="sr"]').checked = true;
-    prefs.rmode = "sr"; savePrefs();
-    $("alert").textContent = "The page's voice could not load. Your own screen reader reads the screen.";
-  }
-}
-document.querySelectorAll('input[name="rmode"]').forEach((r) => r.addEventListener("change", () => {
-  prefs.rmode = rmode(); savePrefs();
-  if (rmode() !== "voice" && tts) tts.stop();
-  if (rmode() === "voice") useVoice();
-  readerOn();
-}));
-$("where").addEventListener("click", () => sendReader(R_WHERE));
-$("again").addEventListener("click", () => { if (lastScreen) speak(lastScreen, lastFlags | 1); });
-
 // ---------------------------------------------------------------- storage
 function loadStore() {
   try {
@@ -694,105 +581,6 @@ function saveStore(store) {
   } catch { /* storage unavailable: this session only */ }
 }
 
-// ---------------------------------------------------------------- your breaks
-// A file becomes mono 22050 Hz 16-bit here (the browser decodes and resamples it), peak 0.95 as
-// tools/import_breaks.py leaves it, and goes to the worklet, which IMA-encodes it into the slot as
-// an upload to the FM-1 would. Slots are kept in IndexedDB (they are too big for localStorage).
-const SLOT_RATE = 22050, SLOT_MAX = 2 * (0x14000 - 512), SLOT_ZONES = 16;
-const slots = [null, null, null];                 // {name, zones: [{pcm: Int16Array, rate}]}
-function idb() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open("x0x-emu", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("slots");
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-async function slotsLoad() {
-  try {
-    const db = await idb();
-    await Promise.all([0, 1, 2].map((k) => new Promise((res) => {
-      const q = db.transaction("slots").objectStore("slots").get(k);
-      q.onsuccess = () => { if (q.result) slots[k] = { name: q.result.name, zones: q.result.zones.map((z) => ({ pcm: new Int16Array(z.pcm), rate: z.rate })) }; res(); };
-      q.onerror = () => res();
-    })));
-  } catch { /* no IndexedDB: this session only */ }
-}
-async function slotSave(k) {
-  try {
-    const db = await idb(), st = db.transaction("slots", "readwrite").objectStore("slots");
-    if (slots[k]) st.put({ name: slots[k].name, zones: slots[k].zones.map((z) => ({ pcm: z.pcm.buffer.slice(0), rate: z.rate })) }, k);
-    else st.delete(k);
-  } catch { /* this session only */ }
-}
-function slotSend(k) { send({ type: "slot", k, name: slots[k] ? slots[k].name : "", zones: slots[k] ? slots[k].zones : [] }); }
-async function decode(file) {
-  const ctx = new OfflineAudioContext(1, 1, SLOT_RATE);
-  const buf = await ctx.decodeAudioData(await file.arrayBuffer());
-  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * SLOT_RATE)), SLOT_RATE);
-  const src = off.createBufferSource();
-  src.buffer = buf;
-  src.connect(off.destination);
-  src.start();
-  const x = (await off.startRendering()).getChannelData(0);
-  let pk = 1e-9;
-  for (const v of x) pk = Math.max(pk, Math.abs(v));
-  const g = 0.95 / pk, pcm = new Int16Array(x.length);
-  for (let i = 0; i < x.length; i++) pcm[i] = Math.round(Math.max(-1, Math.min(1, x[i] * g)) * 32767);
-  return pcm;
-}
-const slotName = (file) => (file.name.replace(/\.[^.]*$/, "").toUpperCase().replace(/[^A-Z0-9]/g, "") || "LOOP").slice(0, 8);
-async function slotFill(k, files) {
-  files = [...files].filter((f) => f && f.size).slice(0, SLOT_ZONES);
-  if (!files.length) return;
-  const row = document.querySelectorAll(".slot")[k];
-  row.querySelector(".sname").textContent = "Reading...";
-  const zones = [];
-  let used = 0, skipped = 0;
-  for (const f of files) {
-    try {
-      const pcm = await decode(f);
-      if (used + pcm.length > SLOT_MAX) { skipped++; continue; }
-      zones.push({ pcm, rate: SLOT_RATE });
-      used += pcm.length;
-    } catch { skipped++; }
-  }
-  slots[k] = zones.length ? { name: slotName(files[0]), zones } : null;
-  slotDraw(k, skipped);
-  slotSend(k);
-  slotSave(k);
-}
-function slotDraw(k, skipped = 0) {
-  const row = document.querySelectorAll(".slot")[k], s = slots[k], n = row.querySelector(".sname");
-  if (!s) { n.textContent = skipped ? "Could not read that file" : "Empty"; return; }
-  const sec = s.zones.reduce((a, z) => a + z.pcm.length, 0) / SLOT_RATE;
-  n.innerHTML = "";
-  const b = document.createElement("strong");
-  b.textContent = s.name;
-  n.append(b, ` · ${s.zones.length} loop${s.zones.length > 1 ? "s" : ""} · ${sec.toFixed(1)} of ${(SLOT_MAX / SLOT_RATE).toFixed(1)} s` +
-           (skipped ? ` · ${skipped} did not fit or could not be read` : ""));
-}
-(function slotsUi() {
-  const box = $("slots");
-  for (let k = 0; k < 3; k++) {
-    const row = document.createElement("div");
-    row.className = "slot";
-    row.innerHTML = `<b>Slot ${k + 1}</b><span class="sname" aria-live="polite">Empty</span>` +
-      `<button type="button" class="pick" aria-label="Choose files for slot ${k + 1}">Choose files</button>` +
-      `<input type="file" multiple hidden aria-label="Files for slot ${k + 1}" accept="audio/*,.wav,.aif,.aiff,.mp3,.flac">` +
-      `<button type="button" class="clear" aria-label="Clear slot ${k + 1}">Clear</button>`;
-    const input = row.querySelector("input");
-    row.querySelector(".pick").addEventListener("click", () => input.click());
-    input.addEventListener("change", (e) => { slotFill(k, e.target.files); e.target.value = ""; });
-    row.querySelector(".clear").addEventListener("click", () => { slots[k] = null; slotDraw(k); slotSend(k); slotSave(k); });
-    row.addEventListener("dragover", (e) => { e.preventDefault(); row.classList.add("over"); });
-    row.addEventListener("dragleave", () => row.classList.remove("over"));
-    row.addEventListener("drop", (e) => { e.preventDefault(); row.classList.remove("over"); slotFill(k, e.dataTransfer.files); });
-    box.appendChild(row);
-  }
-  slotsLoad().then(() => [0, 1, 2].forEach((k) => slotDraw(k)));
-})();
-
 // ---------------------------------------------------------------- switching on
 const status = $("status"), cpu = $("cpu");
 let muted = false;
@@ -808,9 +596,9 @@ async function switchOn() {
   $("alert").textContent = "";
   try {
     const ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
-    const [wasm] = await Promise.all([fetch("x0x.wasm").then((r) => { if (!r.ok) throw new Error(`x0x.wasm: ${r.status}`); return r.arrayBuffer(); }),
+    const [wasm] = await Promise.all([fetch("stride.wasm").then((r) => { if (!r.ok) throw new Error(`stride.wasm: ${r.status}`); return r.arrayBuffer(); }),
                                       ac.audioWorklet.addModule("worklet.js")]);
-    node = new AudioWorkletNode(ac, "x0x", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+    node = new AudioWorkletNode(ac, "stride", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
     gain = ac.createGain();
     gain.gain.value = muted ? 0 : 1;
     node.connect(gain).connect(ac.destination);
@@ -818,27 +606,23 @@ async function switchOn() {
       node.port.onmessage = (e) => {
         const m = e.data;
         if (m.type === "ready") res();
-        else if (m.type === "said") heard(m.bytes);
         else if (m.type === "frame") {
           if (m.fb) drawScreen(m.fb);
           drawLights(m.buttons, m.keys, m.dim);
-          window.x0xLast = m;
-          if (m.load !== undefined) cpu.textContent = `X0X uses ${m.load}% of this computer's time`;
+          window.strideLast = m;
+          if (m.load !== undefined) cpu.textContent = `Stride uses ${m.load}% of this computer's time`;
           if (m.store) saveStore(m.store);
         }
       };
     });
     node.port.postMessage({ type: "load", wasm, store: loadStore(), master }, [wasm]);
     await ready;
-    [0, 1, 2].forEach((k) => { if (slots[k]) slotSend(k); });   // the loops kept in this browser
     await ac.resume();
     $("start").hidden = true;
     controls.inert = false;
     device.focus({ preventScroll: true });          // the Switch on button is gone: the FM-1 has the focus
     status.textContent = ac.sampleRate === 44100 ? "On." : `On (the browser runs audio at ${ac.sampleRate} Hz).`;
     syncButtons(); syncKeys();
-    if (rmode() === "voice") useVoice();
-    readerOn();
   } catch (err) {
     go.disabled = false;
     go.textContent = "Switch on";
@@ -846,7 +630,6 @@ async function switchOn() {
   }
 }
 $("go").addEventListener("click", switchOn);
-addEventListener("pagehide", () => { if (node && rmode() !== "off") sendReader(R_BYE); });
 $("reset").addEventListener("click", () => {
   if ($("reset").dataset.armed) {
     try { localStorage.removeItem(STORE_KEY); } catch {}
