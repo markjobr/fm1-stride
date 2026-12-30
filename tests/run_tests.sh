@@ -51,6 +51,7 @@ if [ -f build/stride.fwsc ]; then
         $CC -o $OUT/ldr_test tests/ldr_test.c && $OUT/ldr_test $OUT/old.fwsc build/stride.fwsc"
     fi
     run installer python3 tests/install_test.py
+    run m-flasher python3 tools/mflasher_check.py build/stride.fwsc   # what M-Flasher checks before it installs
 else
     echo "  skip update-path tests (no build/stride.fwsc: run ./build.sh)"
 fi

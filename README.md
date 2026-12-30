@@ -43,6 +43,8 @@ python3 tools/make_pages.py build/stride-0.1.fwsc 0.1 build/pages   # the site: 
 
 Serve `build/pages` from `localhost`, open `install/` in Chrome or Edge, connect the FM-1 by USB and press
 Install. Or run `python3 tools/fm1_install.py build/stride-0.1.fwsc` (needs `pip3 install mido python-rtmidi`).
+Or use [M-Flasher](https://github.com/tidelands/m-flasher) with the same `.fwsc` (`m-flasher firmware stride-0.1.fwsc`);
+`tools/mflasher_check.py` runs M-Flasher's package checks on a build.
 
 Installing firmware is at your own risk. The installer's "Back to the stock firmware" restores M-VAVE's firmware.
 If the FM-1 won't start but reaches the chip's update mode (USB 4C4A:8057), `tools/fm1_rescue.sh` puts stock back.

@@ -47,6 +47,27 @@ To install Stride on your FM-1:
 From the command line, run `pip3 install mido python-rtmidi`, then run
 `python3 tools/fm1_install.py stride-0.1.fwsc`.
 
+### With M-Flasher
+
+[M-Flasher](https://github.com/tidelands/m-flasher) installs the same `stride-0.1.fwsc` file. It runs
+on Windows, macOS and Linux.
+
+1. Connect the FM-1 by USB.
+2. Open M-Flasher and choose the firmware file. From the command line, run
+   `m-flasher firmware stride-0.1.fwsc`.
+3. M-Flasher asks the running firmware to restart into the chip's download mode. Stride answers
+   that, and so do M-VAVE's firmware and Felucca. If it doesn't happen, hold OCT- and OCT+ together
+   for five seconds on Stride.
+4. M-Flasher saves a full backup of the FM-1 first. Keep it: restoring it puts the FM-1 back
+   exactly as it was.
+
+M-Flasher writes only the firmware area, 0x4000 to 0x92FFF. It keeps the FM-1's bootloader and
+leaves everything after the firmware alone, so Stride starts from its demo set the first time.
+
+It may warn that the installed firmware keeps its data in other places. That is expected when
+coming from M-VAVE's firmware: Stride ignores data it didn't write. Both FM-1 flash chips, the
+original and the one in units sold from late 2026, are supported.
+
 Installing replaces whatever is in the FM-1's project memory. Projects saved by X0X or by M-VAVE's
 firmware are not deleted on purpose, but Stride writes its clips over the same flash.
 
