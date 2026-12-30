@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Boot, audio ISR and main loop adapted from Felucca's main.c / audio.c, Copyright (C) 2026
  * Leo Kuroshita (@kurogedelic), Hugelton Instruments. */
-/* X0X on the FM-1: boot (WDT first, boot-loop guard, guards), LCD, input (TIMER5 10 kHz),
+/* Stride (from X0X) on the FM-1: boot (WDT first, boot-loop guard, guards), LCD, input (TIMER5 10 kHz),
  * audio (ALNK0), USB; then the main loop: UI at ~60 frames/s, input polled in between. */
 extern uint32_t _data_start[], _data_end[], _data_load[], _bss_start[], _bss_end[];
 extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[], _c1_start[], _c1_end[], _c1_load[];
@@ -10,9 +10,12 @@ extern uint32_t _pool_start[], _pool_end[], _rt_start[], _rt_end[], _rt_load[], 
 /* X0X: 512-frame halves (11.6 ms; Felucca 256). The render runs inside the DMA's deadline, and a
  * busy pattern averaging ~80 % ran over it about one half in 300 (a heavy step): a dropped half.
  * Twice the half averages a heavy step over twice the time, for one more half of latency. */
+#ifndef FS
+#define FS 44100u                           /* the I2S rate the HAL sets */
+#endif
 #define HALF_FRAMES 512u                    /* I2S half buffer: 11.6 ms at 44.1 kHz */
 #define HALF_WORDS (HALF_FRAMES * 2u)
-#define REND_FRAMES 256u                    /* engine_render's most per call */
+#define REND_FRAMES 256u                    /* eng_render's most per call */
 #if FELUCCA_UAC
 _Static_assert(REND_FRAMES == UA_HALF, "usb.c sizes the USB audio ring band for this block");
 #endif
@@ -45,11 +48,11 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     {
         uint32_t k;
         for (k = 0; k < HALF_FRAMES; k += REND_FRAMES) {
-            engine_render(o + 2u * k, REND_FRAMES);
+            eng_render(o + 2u * k, REND_FRAMES);
 #if FELUCCA_UAC
             uac_tap(o + 2u * k, REND_FRAMES);       /* the USB audio input: the same master output */
 #endif
-            engine_volume(o + 2u * k, REND_FRAMES);     /* USB AUDIO FULL: the MASTER knob after the tap */
+            eng_volume(o + 2u * k, REND_FRAMES);
         }
     }
     us = (fm1_ticks() - t0) / FM1_TICKS_PER_US;
@@ -74,7 +77,7 @@ static void render_block(int32_t *o)                /* ALNK0: one half, measured
     audio_cpu_pct = (x0x_dbg.cpu_q8 * 100u) >> 8;
     if (us * 100u / budget > audio_peak_pct)
         audio_peak_pct = us * 100u / budget;        /* the PERF screen's peak (read and reset) */
-    engine_load(us * 100u / budget, HALF_FRAMES);
+    eng_load(us * 100u / budget, HALF_FRAMES);
     x0x_dbg.halves++;
     x0x_dbg.last_us = us;
     if (us > x0x_dbg.max_us)
@@ -189,7 +192,7 @@ static void fm1_fault(const fm1_crash_t *c)
         fm1_cpu1_bar();                             /* a crash beside the second core: one core until power-off */
     fm1_audio_stop();
     lcd_fill(0, 0, 240, 240, RGB(160, 0, 0));
-    draw_text_box(0, 8, 240, &FONT_S, "X0X CRASH", C_WHITE, 1);
+    draw_text_box(0, 8, 240, &FONT_S, "STRIDE CRASH", C_WHITE, 1);
     hexs(b, c->vec);
     draw_text_box(10, 40, 220, &FONT_S, b, C_WHITE, 0);
     hexs(b, c->pc);
@@ -218,15 +221,15 @@ static void enter_uboot(const char *why)
     fm1_enter_uboot();
 }
 
-/* SAFE MODE: X0X crashed (or hung) twice while starting. Nothing that makes sound runs: no audio,
- * no engine, no UI; USB is on, so the web installer (X0X, or the stock firmware) and M-UPGRADE can
- * reach it. PLAY tries X0X again. The chip's own update mode stays the last resort (fm1_cstart). */
+/* SAFE MODE: Stride crashed (or hung) twice while starting. Nothing that makes sound runs: no audio,
+ * no engine, no UI; USB is on, so a web installer (Stride's, X0X's, or the stock firmware) and M-UPGRADE
+ * can reach it. PLAY tries Stride again. The chip's own update mode stays the last resort (fm1_cstart). */
 static void safe_main(void)
 {
     char b[24];
     uint32_t t0, play, both, t_oct;
     lcd_fill(0, 0, 240, 240, C_BLACK);
-    draw_text_box(0, 18, 240, &FONT_B, "X0X SAFE MODE", C_HI, 1);
+    draw_text_box(0, 18, 240, &FONT_B, "STRIDE SAFE MODE", C_HI, 1);
     draw_text_box(0, 52, 240, &FONT_S, "IT CRASHED TWICE", C_WHITE, 1);
     draw_text_box(0, 72, 240, &FONT_S, "WHILE STARTING.", C_WHITE, 1);
     draw_text_box(0, 102, 240, &FONT_S, "NO SOUND. USB IS ON:", C_WHITE, 1);
@@ -256,9 +259,9 @@ static void safe_main(void)
         if (bootguard.pending && fm1_ms - t0 > 10000u)
             bootguard.pending = 0;                  /* safe mode itself is up: not another failed boot */
         if ((fm1_in.buttons & play) && fm1_ms - t0 > 500u) {
-            bootguard.failed = 0;                   /* try X0X again, from scratch */
+            bootguard.failed = 0;                   /* try Stride again, from scratch */
             bootguard.pending = 0;
-            draw_text_box(0, 172, 240, &FONT_S, "STARTING X0X...", C_HI, 1);
+            draw_text_box(0, 172, 240, &FONT_S, "STARTING STRIDE...", C_HI, 1);
             usb_detach();
             fm1_delay_ms(30);
             fm1_reboot();
@@ -279,112 +282,10 @@ static void safe_main(void)
     }
 }
 
-/* ------------------------------------------------- backup and restore --- */
-/* backup.c's hooks: the project to a file and back over USB (tools/x0x_backup.py, web/backup/index.html) */
-#if X0X_DEBUG
-uint32_t rs_auto;                                   /* development: 1 answers the question yes, 2 no (fm1_debug poke) */
-#endif
-static int rs_fetch(uint32_t addr, uint8_t *dst, uint32_t n) { return ota_read(addr, dst, n); }
-static int rs_note(uint32_t addr)                   /* (past the question: no session deadline, 3 tries) */
-{
-    uint8_t b[8];
-    ota_deadline = 0;
-    return ota_read(addr, b, 8);
-}
-static int rs_playing(void) { return seq.playing || seq.req_stop; }
-static void rs_begin(void)                          /* a backup is coming: patient now (5 s a read, 2 min in all) */
-{
-    ota_try_ms = 5000u;
-    ota_deadline = ota_now_ms() + 120000u;
-}
-static void rs_show(uint32_t pct)
-{
-    char b[8];
-    uint32_t i = 0;
-    if (pct >= 100u)
-        b[i++] = '1';
-    if (pct >= 10u)
-        b[i++] = (char)('0' + pct / 10u % 10u);
-    b[i++] = (char)('0' + pct % 10u);
-    b[i++] = '%';
-    b[i] = 0;
-    if (!pct)
-        lcd_fill(0, 0, 240, 240, C_BLACK);
-    draw_text_box(0, 92, 240, &FONT_B, "RESTORE FROM USB", C_WHITE, 1);
-    draw_text_box(0, 124, 240, &FONT_S, b, C_HI, 1);
-}
-static int rs_ask(void)                             /* SEL yes, HOME no; playing or 60 s: no */
-{
-    uint32_t t0 = fm1_ms, was = plat_buttons(), sel = 1u << B_SEL, home = 1u << B_HOME;
-    int yes = -1;
-    lcd_fill(0, 0, 240, 240, C_BLACK);
-    draw_text_box(0, 64, 240, &FONT_B, "RESTORE FROM USB?", C_WHITE, 1);
-    draw_text_box(0, 92, 240, &FONT_S, "REPLACES THE PROJECT:", C_GRAY, 1);
-    draw_text_box(0, 112, 240, &FONT_S, "SOUND, PATTERNS, SONG", C_GRAY, 1);
-    draw_text_box(0, 150, 240, &FONT_B, "SEL  YES      HOME  NO", C_HI, 1);
-    while (yes < 0 && fm1_ms - t0 < 60000u) {
-        uint32_t b = plat_buttons(), down = b & ~was;
-        fm1_wdt_feed();
-        was = b;
-        if (down & sel)
-            yes = 1;
-        else if ((down & home) || rs_playing())
-            yes = 0;
-#if X0X_DEBUG
-        if (rs_auto)
-            yes = rs_auto == 1u;
-#endif
-    }
-    for (t0 = fm1_ms; plat_buttons() && fm1_ms - t0 < 3000u;)
-        fm1_wdt_feed();                             /* let go first: the UI must not take the press as its own */
-    return yes > 0;
-}
-static void rs_reload(void) { app_restored(); }
-static int rs_rec_erase(void) { return ota_erase(RS_REC); }
-static int rs_rec_prog(uint32_t off, const void *src, uint32_t n) { return ota_prog(RS_REC + off, src, n); }
-static int rs_rec_read(uint32_t off, void *dst, uint32_t n) { return ota_fread(RS_REC + off, dst, n); }
-static int bu_room(void)                            /* the SysEx ring empty: a frame goes in whole; -1: USB gone */
-{
-    if (!usb.config || usb.suspended)
-        return -1;
-    return so_w == so_r;
-}
-static int bu_send(const uint8_t *p, uint32_t n) { return ota_wire_send(p, n); }
-static void bu_flush(void) { ui_flush(); }
-static int bu_unsaved(void) { return ui_dirty(); }
-static void bu_hold(int on) { ui_hold_saves(on); }
-
-/* the main loop: the host's backup and restore requests (ota.c's framing; ota_service hands them over) */
-static void backup_service(uint32_t req)
-{
-    if (req == 11u && ota_dec[2] == BU_REQ && bu_rd32(ota_dec + 6) == BU_MAGIC && flash_ok)
-        bu_start();                                 /* a backup to the host: streamed by bu_step, playing on */
-    bu_step();
-    if (req == 15u && ota_dec[2] == RS_REQ && flash_ok) {
-        uint32_t len = ota_rd32(ota_dec + 6), crc = ota_rd32(ota_dec + 10);
-        int begun = 0, rc;
-        if (bu.on)
-            bu_stop();                              /* (a backup streaming: given up) */
-        ota_try_ms = 300u;                          /* its head first: a host that does not answer costs a second */
-        ota_deadline = ota_now_ms() + 3000u;
-        rc = restore_rx(len, crc, &begun);
-        ota_try_ms = 5000u;
-        ota_deadline = 0;
-        if (begun && rc)
-            ui_redraw();                            /* (restored: app_restored drew it all again) */
-        (rc ? ui_warn : ui_say)(!rc ? "RESTORED FROM USB" : rc == RS_E_PLAYING ? "STOP FIRST, THEN RESTORE"
-                                : rc == RS_E_NO ? "NOT RESTORED" : "RESTORE FAILED", 0);
-#if X0X_DEBUG
-        rs_auto = 0;
-#endif
-    }
-}
-
 static void fm1_main(void)
 {
     int32_t knob = 512 * 16;
-    uint32_t last_frame = 0, k;
-    uint8_t last_pat = 0xFF;
+    uint32_t last_frame = 0;
     {
         uint32_t f = irq_save();
         fm1_vdc14_raise(7);                         /* M-VAVE's own supplies before anything loads them: */
@@ -393,18 +294,13 @@ static void fm1_main(void)
         plat_sysvdd_level = (uint8_t)fm1_sysvdd();
         flash_ok = FM1B_FLASH_JEDEC_OK(FL_FAR(fl_jedec_ram)());   /* a known 1 MiB part, else RAM only */
         irq_restore(f);
-        if (flash_ok) {
-            rs_boot();                              /* a restore's commit cut short by a power loss: finished */
-            fl_plain_window_init();                 /* user sample slots read as plaintext through XIP */
-            for (k = 0; k < SMP_USER_SLOTS; k++)
-                smp_user_scan(k);
+        if (flash_ok)
             ota_boot_cleanup();
-        }
     }
     lcd_init();
     palette_set(1);
-    draw_text_box(0, 96, 240, &FONT_M, "X0X", C_HI, 1);
-    draw_text_box(0, 134, 240, &FONT_S, "909 808 303 303 BREAK", C_GRAY, 1);
+    draw_text_box(0, 96, 240, &FONT_M, "STRIDE", C_HI, 1);
+    draw_text_box(0, 134, 240, &FONT_S, "CLIPS  DRUMS  SYNTHS", C_GRAY, 1);
     if (x0x_dbg.magic != DBG_MAGIC) {
         memset(&x0x_dbg, 0, sizeof x0x_dbg);
         x0x_dbg.magic = DBG_MAGIC;
@@ -432,14 +328,9 @@ static void fm1_main(void)
     panel_init();
     led_pos_init();
     plat_perf_init();
-    engine_init(proj.pat, &proj.arr.song, proj.arr.lane, &proj.sound);
-    if (project_load() != 0)
-        project_defaults();                         /* nothing saved yet (or another format) */
-    engine_apply_sound(&proj.sound);
-    seq.bpm = (float)proj.set.bpm_x10 / 10.0f;
-    seq.accent_q7 = proj.set.accent_q7;
-    project_apply_io();                             /* clock and notes out, the MIDI channels, the output */
-    engine_brk_loops();
+    eng_init(proj.clip);
+    project_load();                                 /* (nothing saved yet, or another firmware's: the defaults) */
+    project_apply();
     if (plat_cpu2_barred() && !proj.set.one_core) { /* it crashed (or was given up) with two cores: one from now on */
         proj.set.one_core = 1;
         project_save_settings();                    /* written now, on one core, not in the session that crashed;
@@ -508,17 +399,10 @@ static void fm1_main(void)
                 enter_uboot("UBOOT");
             }
         }
-        {   /* a screen reader's SysEx (announce.c), before the editor and the updater look */
-            const uint8_t *p;
-            uint32_t n;
-            if (ota_frame_get(&p, &n) && ann_frame(p, n, fm1_ms))
-                ota_frame_done();
-        }
-        ed_service();                               /* sample upload SysEx */
-        backup_service(ota_service());              /* M-UPGRADE handshake; backup and restore */
+        ota_service();                              /* M-UPGRADE handshake */
         if (usb.ota_req) {
             usb.ota_req = 0;
-            seq_stop(&seq);
+            eng_play(0);
             if (flash_ok)
                 ota_session();                      /* returns only if nothing was committed */
             lcd_fill(0, 0, 240, 240, C_BLACK);
@@ -529,10 +413,6 @@ static void fm1_main(void)
 #if X0X_CDC
         cdc_task();
 #endif
-        if (seq.ppat[TRK_BRK] != last_pat) {        /* the break's new pattern may name other loops */
-            last_pat = seq.ppat[TRK_BRK];
-            engine_brk_loops();
-        }
         if (fm1_ms - last_frame >= 16u) {           /* ~60 frames/s at most; input in between */
             last_frame = fm1_ms;
             x0x_dbg.ui_frames++;

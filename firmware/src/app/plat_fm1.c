@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* X0X platform on the FM-1: plat.h over Felucca's HAL, panel map, USB rings and storage.
- * Part of the unity build (x0x.c), after the HAL, usb.c, storage.c and panel.c. */
+/* Stride (from X0X) platform on the FM-1: plat.h over Felucca's HAL, panel map, USB rings and storage.
+ * Part of the unity build (stride.c), after the HAL, usb.c, storage.c and panel.c. */
 
 uint32_t plat_ms(void) { return fm1_ms; }
 
@@ -132,22 +132,8 @@ int plat_store_load(uint32_t obj, void *dst, uint32_t max) { return flash_ok ? s
 int plat_store_save(uint32_t obj, const void *src, uint32_t len) { return flash_ok ? st_save(obj, src, len) : -9; }
 int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max) { return flash_ok ? st_load_prev(obj, dst, max) : -1; }
 
-int plat_slot_zones(int k) { return (k >= 0 && k < SMP_USER_SLOTS) ? usr_nz[k] : 0; }
-
-const uint8_t *plat_slot(int k, int z, uint32_t *nsamples, uint32_t *rate, char name[9])
-{
-    const smp_user_hdr_t *h;
-    uint32_t i;
-    if (k < 0 || k >= SMP_USER_SLOTS || z < 0 || z >= usr_nz[k])
-        return 0;
-    h = (const smp_user_hdr_t *)smp_user_xip((uint32_t)k);
-    for (i = 0; i < 8u; i++)
-        name[i] = h->name[i] >= 32 && h->name[i] < 127 ? h->name[i] : 0;
-    name[8] = 0;
-    *nsamples = h->zone[z].n;
-    *rate = (h->zone[z].rate * 44100u + 32768u) >> 16;
-    return smp_user_xip((uint32_t)k) + SMP_USER_DATA + h->zone[z].off;
-}
+uint32_t plat_lock(void) { return irq_save(); }
+void plat_unlock(uint32_t f) { irq_restore(f); }
 
 static volatile uint32_t audio_cpu_pct, audio_xruns, audio_peak_pct;
 uint32_t plat_cpu_pct(void) { return audio_cpu_pct; }

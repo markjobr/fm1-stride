@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* X0X firmware for the M-VAVE FM-1: one compilation unit for the platform and the app
- * (Felucca's layout: the HAL is header-only, so everything that touches it is here).
- * The DSP (dsp/), the sequencer (seq/) and the audio engine (app/engine.c) are separate
- * units compiled at -O2 by tools/build.py; this one is -Os. Order matters. */
+/* Stride firmware for the M-VAVE FM-1 (a fork of X0X, itself a fork of Felucca): one compilation unit
+ * for the platform and the app (Felucca's layout: the HAL is header-only, so everything that touches
+ * it is here). The DSP (dsp/), the synth and the audio engine (stride/st_synth.c, st_engine.c) are
+ * separate units compiled at -O2 by tools/build.py; this one is -Os. Order matters. */
 #include <stdint.h>
 #include "fm1_time.h"
 #include "fm1_sys.h"
@@ -39,7 +39,7 @@ static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ?
 #endif
 #define FELUCCA_UAC X0X_UAC
 #ifndef FELUCCA_ID
-#define FELUCCA_ID "FM-1_900"     /* package identity (tools/build.py) */
+#define FELUCCA_ID "FM-1_950"     /* package identity (tools/build.py) */
 #endif
 #include "usb.c"
 #ifndef X0X_TRS
@@ -124,21 +124,9 @@ static void ota_commit(const uint8_t *parm)
     fm1_enter_update(parm);
 }
 
-#include "app/slots.c"
-#include "app/x0x.h"
-#define ANN_NAME "X0X " X0X_VERSION
-#include "ann_words.h"            /* the link to X0X's words file (tools/gen_words.py, from firmware/words.tsv) */
-#include "announce.c"             /* the screen as text for a screen reader (web/reader) */
-static int ann_wire_send(const uint8_t *p, uint32_t n)   /* never waits: no room (nobody reading), not sent */
-{
-    if (!usb.config || usb.suspended || SXQ - (so_w - so_r) < (n + 2u) / 3u)
-        return -1;
-    return ota_wire_send(p, n);
-}
 #include "app/panel.c"
 #include "app/plat_fm1.c"
-#include "app/project.c"
-#include "app/ui.c"
-#include "app/editor.c"
-#include "backup.c"               /* the project to a file and back, over USB (hooks: main_fm1.c) */
+#include "stride/stride.h"
+#include "stride/st_project.c"
+#include "stride/st_ui.c"
 #include "app/main_fm1.c"

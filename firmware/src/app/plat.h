@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* X0X platform interface: everything the app needs from the hardware.
+/* Stride (from X0X) platform interface: everything the app needs from the hardware.
  *
  * The device implementation (plat_fm1.c) wraps Felucca's HAL and panel map; the
  * host implementation (host/plat_host.c) is a simulator fed by a script, which is
@@ -48,21 +48,19 @@ int plat_store_load(uint32_t obj, void *dst, uint32_t max);   /* bytes loaded, <
 int plat_store_save(uint32_t obj, const void *src, uint32_t len);   /* 0 = ok */
 int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max);   /* the copy before the current one, < 0 = none */
 #define PLAT_STORE_MAX 3840u           /* bytes per object */
-enum { OBJ_SET, OBJ_SOUND, OBJ_PAT0, OBJ_PAT1, OBJ_PANEL, OBJ_SONG, OBJ_MOTION, OBJ_NOBJ };
-/* flash: OBJ_SET 0xFC000; SOUND / PAT0 / PAT1 / SONG 0x97000.. (2 sectors each); OBJ_PANEL 0xDC000,
- * OBJ_MOTION 0xDE000 (all inside Felucca's data area, 0x97000..0xDFFFF) */
+#define OBJ_NCLIPS 32                  /* 4 tracks x 8 slots */
+enum { OBJ_SET, OBJ_SOUND, OBJ_PANEL, OBJ_CLIP0, OBJ_NOBJ = OBJ_CLIP0 + OBJ_NCLIPS };
+/* flash (storage.c st_sector): OBJ_SET 0xFC000; OBJ_SOUND 0x97000; OBJ_PANEL 0xDC000 (the panel calibration,
+ * where X0X and Felucca keep it); clips 0-2 at 0x99000.., 3-31 at 0xA0000.. (2 sectors each; all inside
+ * Felucca's data area, 0x97000..0xDFFFF) */
 
-/* user sample slots (break loops), read in place; 0 = empty slot */
-#define PLAT_NSLOTS 3
-/* every zone of a slot is one loop (tools/upload_breaks.py packs several bars per slot) */
-#define PLAT_SLOT_ZONES 16
-int plat_slot_zones(int k);            /* loops in slot k, 0 = empty */
-/* slot k, zone z: IMA ADPCM from predictor 0 / index 0, *nsamples, *rate in Hz; name = the slot's */
-const uint8_t *plat_slot(int k, int z, uint32_t *nsamples, uint32_t *rate, char name[9]);
+/* the main loop's short critical section against the audio ISR (a clip edit): the state to give back */
+uint32_t plat_lock(void);
+void plat_unlock(uint32_t state);
 
 /* audio load in % of the render budget, and xruns since boot (device: from the ISR) */
 uint32_t plat_cpu_pct(void);
-/* the second core: the 909 and 808 render there while the first renders the rest (engine.c) */
+/* the second core: the 909 and 808 render there while the first renders the synth (st_engine.c) */
 int plat_cpu2_set(int on);             /* main loop: 0 = done; -1 = it did not start (one core) */
 int plat_cpu2_on(void);
 int plat_cpu2_run(void (*fn)(uint32_t), uint32_t arg);   /* ISR: 1 = the second core has it */
