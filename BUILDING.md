@@ -1,12 +1,12 @@
-# Building X0X
+# Building Stride
 
 The build makes three files in `build/`:
 
 | File | What |
 | --- | --- |
-| `x0x.bin` | the firmware app |
+| `stride.bin` | the firmware app |
 | `loader/ota.bin` | the update loader |
-| `x0x.fwsc` | the installable package (app + loader) |
+| `stride.fwsc` | the installable package (app + loader) |
 
 ## Prerequisites (macOS)
 
@@ -41,7 +41,7 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-`./build.sh --release 0.1-beta` makes a release build; the package is `build/x0x-0.1-beta.fwsc`.
+`./build.sh --release 0.1` makes a release build; the package is `build/stride-0.1.fwsc`.
 
 On macOS with podman instead of Docker, put a `docker` script that runs `exec podman "$@"` first
 on your PATH. `X0X_JOBS` (default 4) limits parallel compiles: a podman machine drops
@@ -66,7 +66,7 @@ tests/run_tests.sh
 Runs, on the build machine: the maths library against libm; the sequencer and TB-3PO
 (against schwung-tb3po, from `../schwung-tb3po` or `TB3PO_REF`); each engine against its
 original (9W9, 8W8, schwung-303, BB Gen — the scripts in `tests/host/` say where they look
-for those sources); flash storage; Felucca's update-path tests against `build/x0x.fwsc`
+for those sources); flash storage; Felucca's update-path tests against `build/stride.fwsc`
 (the loader test needs `AC79_SDK`); and the whole app in the simulator
 (`tests/scenarios/*.x0x`), with its screenshots and audio in `build/scenarios/`.
 
@@ -82,7 +82,7 @@ copy of the site (below).
 From the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 tools/fm1_install.py build/x0x.fwsc
+python3 tools/fm1_install.py build/stride.fwsc
 python3 tools/fm1_install.py --info          # identity of the connected FM-1
 ```
 
@@ -90,8 +90,8 @@ Or, to install your own build from the web installer, make a local copy of the s
 (Web MIDI needs a secure context):
 
 ```
-./build.sh --release 0.1-beta                     # the site wants a release build (identity FM-1_9XY)
-python3 tools/make_pages.py build/x0x-0.1-beta.fwsc 0.1-beta build/pages
+./build.sh --release 0.1                     # the site wants a release build (identity FM-1_9XY)
+python3 tools/make_pages.py build/stride-0.1.fwsc 0.1-beta build/pages
 cd build/pages && python3 -m http.server 8000
 # open http://localhost:8000/install/
 ```
